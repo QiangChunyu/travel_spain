@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#c85f3a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="卤蛋包包西班牙之旅" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="卤蛋包包西班牙之旅：ICASSP 2026 巴塞罗那会议旅行攻略、地图、天气、餐厅和每日行程。" />
+  <title>卤蛋包包西班牙之旅</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #f7f0e7;
+      --paper: #fffaf3;
+      --ink: #2a2118;
+      --muted: #76695d;
+      --line: #e5d4bf;
+      --accent: #c85f3a;
+      --accent-2: #2e6f73;
+      --blue: #446c9c;
+      --shadow: 0 18px 50px rgba(58, 42, 25, 0.14);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(229, 169, 112, 0.25), transparent 30%),
+        radial-gradient(circle at 85% 0%, rgba(73, 130, 139, 0.18), transparent 28%),
+        var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    a { color: inherit; }
+
+    button, a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .hero {
+      min-height: 520px;
+      color: #fff;
+      padding: 56px 24px;
+      display: grid;
+      align-items: end;
+      background:
+        linear-gradient(180deg, rgba(17, 24, 31, 0.15), rgba(17, 24, 31, 0.78)),
+        url("https://images.unsplash.com/photo-1583422409516-2895a77efded?auto=format&fit=crop&w=1800&q=80") center/cover;
+    }
+
+    .hero-inner {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 12px;
+      border: 1px solid rgba(255,255,255,0.45);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      font-size: 14px;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      max-width: 900px;
+      margin: 18px 0 12px;
+      font-size: clamp(40px, 7vw, 84px);
+      line-height: 0.98;
+      letter-spacing: -0.05em;
+    }
+
+    .hero p {
+      max-width: 760px;
+      margin: 0;
+      font-size: 18px;
+      color: rgba(255,255,255,0.88);
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .mobile-nav {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 10px 12px;
+      padding-top: max(10px, env(safe-area-inset-top));
+      background: rgba(255, 250, 243, 0.94);
+      border-bottom: 1px solid rgba(229, 212, 191, 0.9);
+      backdrop-filter: blur(14px);
+      overflow-x: auto;
+      gap: 8px;
+      scrollbar-width: none;
+    }
+
+    .mobile-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mobile-nav a {
+      flex: 0 0 auto;
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: #fff6ea;
+      border: 1px solid var(--line);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: -54px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .quick-card, .section, .day, .place-card {
+      background: rgba(255, 250, 243, 0.92);
+      border: 1px solid rgba(229, 212, 191, 0.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .quick-card {
+      padding: 18px;
+      min-height: 134px;
+    }
+
+    .quick-card strong {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .quick-card span {
+      display: block;
+      font-weight: 750;
+      font-size: 18px;
+      line-height: 1.35;
+    }
+
+    .section {
+      margin: 28px 0;
+      padding: 24px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+    }
+
+    .section-title p {
+      margin: 0;
+      max-width: 520px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    #map {
+      height: 620px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #ddd;
+    }
+
+    .map-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pill, .btn {
+      border: 1px solid var(--line);
+      background: #fff6ea;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 9px 13px;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      transition: 0.18s ease;
+      min-height: 40px;
+    }
+
+    .pill:hover, .pill.active, .btn:hover {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .timeline {
+      display: grid;
+      gap: 18px;
+      margin: 28px 0 56px;
+    }
+
+    .day {
+      overflow: hidden;
+    }
+
+    .day-head {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .day-photo {
+      min-height: 210px;
+      background: var(--photo) center/cover;
+    }
+
+    .day-summary {
+      padding: 24px;
+    }
+
+    .date {
+      display: inline-block;
+      color: #fff;
+      background: var(--accent);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    h3 {
+      margin: 12px 0 8px;
+      font-size: 28px;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+
+    .note {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .agenda {
+      padding: 18px 24px 24px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .slot {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 14px;
+      border: 1px solid rgba(229, 212, 191, 0.75);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.54);
+    }
+
+    .time {
+      font-weight: 850;
+      color: var(--accent-2);
+    }
+
+    .slot strong { display: block; }
+    .slot p { margin: 4px 0 8px; color: var(--muted); }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .links a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 11px;
+      text-decoration: none;
+      font-size: 13px;
+      background: #fff;
+      color: var(--blue);
+      font-weight: 750;
+      min-height: 36px;
+    }
+
+    .weather-box {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 12px;
+      align-items: start;
+      border: 1px solid rgba(68, 108, 156, 0.18);
+      border-radius: 18px;
+      padding: 13px;
+      background: linear-gradient(135deg, rgba(68, 108, 156, 0.10), rgba(255,255,255,0.58));
+    }
+
+    .weather-temp {
+      font-weight: 900;
+      font-size: 22px;
+      color: var(--blue);
+    }
+
+    .weather-box p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .meal-section {
+      padding: 0 24px 24px;
+    }
+
+    .meal-section h4 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    .meal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .meal-card {
+      border: 1px solid rgba(229, 212, 191, 0.8);
+      border-radius: 16px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.58);
+    }
+
+    .meal-card b {
+      display: inline-block;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+
+    .meal-card strong {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .meal-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .places {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .place-card {
+      overflow: hidden;
+      box-shadow: none;
+    }
+
+    .place-img {
+      height: 150px;
+      background: var(--photo) center/cover;
+    }
+
+    .place-card div:not(.place-img) {
+      padding: 16px;
+    }
+
+    .place-card h4 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .place-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .warn {
+      border-left: 5px solid var(--accent);
+      padding: 14px 16px;
+      background: #fff1e8;
+      border-radius: 14px;
+      color: #5c2f1e;
+    }
+
+    .conference-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .conference-card {
+      border: 1px solid rgba(229, 212, 191, 0.85);
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.58);
+    }
+
+    .conference-card h3 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    .conference-card p {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .schedule-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .schedule-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: #fffaf3;
+      border: 1px solid rgba(229, 212, 191, 0.65);
+      font-size: 14px;
+    }
+
+    .schedule-row b {
+      color: var(--accent-2);
+    }
+
+    .footer {
+      padding: 36px 0 56px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .quick-grid, .places, .meal-grid, .conference-grid { grid-template-columns: 1fr 1fr; }
+      .day-head { grid-template-columns: 1fr; }
+      .day-photo { min-height: 230px; }
+      .section-title { display: block; }
+      .section-title p { text-align: left; margin-top: 8px; }
+    }
+
+    @media (max-width: 620px) {
+      .quick-grid, .places, .meal-grid, .weather-box, .conference-grid, .schedule-row { grid-template-columns: 1fr; }
+      body { font-size: 16px; }
+      .hero {
+        min-height: 430px;
+        padding: 84px 18px 34px;
+      }
+      .eyebrow {
+        font-size: 12px;
+        padding: 7px 10px;
+      }
+      h1 {
+        font-size: clamp(42px, 15vw, 64px);
+      }
+      .hero p {
+        font-size: 16px;
+      }
+      .mobile-nav {
+        display: flex;
+      }
+      .wrap {
+        width: min(100% - 20px, 1180px);
+      }
+      .quick-grid {
+        margin-top: -28px;
+        gap: 10px;
+      }
+      .quick-card {
+        min-height: auto;
+        padding: 14px;
+        border-radius: 18px;
+      }
+      .section {
+        margin: 18px 0;
+        padding: 16px;
+        border-radius: 18px;
+      }
+      h2 {
+        font-size: 30px;
+      }
+      .map-controls {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 6px;
+        margin-left: -2px;
+        scrollbar-width: none;
+      }
+      .map-controls::-webkit-scrollbar {
+        display: none;
+      }
+      .pill {
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+      #map {
+        height: min(66vh, 520px);
+        border-radius: 16px;
+      }
+      .timeline {
+        gap: 16px;
+        margin: 18px 0 36px;
+      }
+      .day {
+        border-radius: 18px;
+      }
+      .day-photo {
+        min-height: 190px;
+      }
+      .day-summary, .agenda, .meal-section {
+        padding: 16px;
+      }
+      h3 {
+        font-size: 25px;
+      }
+      .slot {
+        grid-template-columns: 1fr;
+        gap: 4px;
+        padding: 13px;
+      }
+      .links a {
+        flex: 1 1 auto;
+        min-height: 42px;
+      }
+      .meal-card, .conference-card {
+        padding: 13px;
+      }
+      .footer {
+        padding: 28px 18px max(44px, env(safe-area-inset-bottom));
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">ICASSP 2026 · Barcelona · 2026.5.2-5.9</div>
+      <h1>卤蛋包包西班牙之旅</h1>
+      <p>以 ICASSP 会议展示为主轴，把已订行程、高迪建筑、哥特区 Citywalk、海滨和蒙锥克安排在同一张可视化路线图里。</p>
+    </div>
+  </header>
+
+  <nav class="mobile-nav" aria-label="手机快捷导航">
+    <a href="#map-section">地图</a>
+    <a href="#conference-section">会议</a>
+    <a href="#d1">5/2</a>
+    <a href="#d2">5/3</a>
+    <a href="#d3">5/4</a>
+    <a href="#d4">5/5</a>
+    <a href="#d5">5/6</a>
+    <a href="#d6">5/7</a>
+    <a href="#d7">5/8</a>
+    <a href="#d8">5/9</a>
+  </nav>
+
+  <main class="wrap">
+    <section class="quick-grid" aria-label="重要信息">
+      <article class="quick-card">
+        <strong>住宿</strong>
+        <span>SLS Barcelona</span>
+        <p class="note">Carrer de la Pau 2, Sant Adrià de Besòs</p>
+      </article>
+      <article class="quick-card">
+        <strong>会议场馆</strong>
+        <span>CCIB</span>
+        <p class="note">Plaça de Willy Brandt 11-14，酒店步行约 10 分钟</p>
+      </article>
+      <article class="quick-card">
+        <strong>必到会议</strong>
+        <span>5/6 Poster · 5/7 Oral · 5/8 Poster</span>
+        <p class="note">展示日前至少提前 45 分钟到场</p>
+      </article>
+      <article class="quick-card">
+        <strong>交通策略</strong>
+        <span>优先 Uber</span>
+        <p class="note">机场、跨区景点、赶会议都建议打车</p>
+      </article>
+    </section>
+
+    <section class="section" id="map-section">
+      <div class="section-title">
+        <h2>总览地图</h2>
+        <p>点击日期按钮可查看当天路线。地图使用 OpenStreetMap，路线为推荐顺序示意，实际导航请点每个地点的 Google Maps 链接。</p>
+      </div>
+      <div class="map-controls" id="mapControls"></div>
+      <div id="map"></div>
+    </section>
+
+    <section class="section" id="conference-section">
+      <div class="section-title">
+        <h2>特别提醒</h2>
+        <p>这些是最容易影响行程成败的点。</p>
+      </div>
+      <div class="warn">
+        5/4 Welcome Reception 19:00-21:30 在 CCIB Exhibition Area。官方说明 20:00 注册关闭后，没有 badge 不能进入，所以建议 5/4 早上先去 CCIB 领 badge，再参加跟团游。
+      </div>
+      <div class="warn" style="margin-top:12px;">
+        圣家堂门票已售罄：本攻略安排外观和周边路线。如仍想尝试入内，可每天当地时间 8:00 刷官方余票或导览票，但不要把它作为确定行程。
+      </div>
+      <div class="warn" style="margin-top:12px;">
+        天气参考：综合 EaseWeather、WeatherTab 和 AccuWeather 的 2026 年 5 月巴塞罗那预报。临近出门前仍建议再看一次 Google Weather / Apple Weather，因为 5/3-5/6 有阵雨风险。
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>ICASSP 2026 查询专区</h2>
+        <p>会议官方日程、社交活动、场馆交通和你的论文 session 快捷入口。</p>
+      </div>
+      <div class="conference-grid">
+        <article class="conference-card">
+          <h3>官方入口</h3>
+          <p>优先看官方页面，现场安排可能会临时调整。</p>
+          <div class="links">
+            <a href="https://2026.ieeeicassp.org/" target="_blank" rel="noreferrer">ICASSP 2026 官网</a>
+            <a href="https://2026.ieeeicassp.org/program-at-a-glance-2/" target="_blank" rel="noreferrer">会议总览日程</a>
+            <a href="https://www.cmsworkshops.com/ICASSP2026/technical_program.php" target="_blank" rel="noreferrer">技术程序与论文检索</a>
+            <a href="https://2026.ieeeicassp.org/social-events/" target="_blank" rel="noreferrer">社交活动</a>
+            <a href="https://2026.ieeeicassp.org/venue/" target="_blank" rel="noreferrer">会议场馆</a>
+            <a href="https://2026.ieeeicassp.org/getting-there/" target="_blank" rel="noreferrer">交通到达方式</a>
+          </div>
+        </article>
+        <article class="conference-card">
+          <h3>会议关键日程</h3>
+          <div class="schedule-list">
+            <div class="schedule-row"><b>5/4</b><span>19:00-21:30 欢迎招待会，地点：CCIB 展览区</span></div>
+            <div class="schedule-row"><b>5/5</b><span>08:30-11:00 开幕式；14:00-18:30 口头报告 / 海报展示环节</span></div>
+            <div class="schedule-row"><b>5/6</b><span>14:00-16:00 海报展示；19:30-22:00 大会晚宴，需额外购票</span></div>
+            <div class="schedule-row"><b>5/7</b><span>14:00-16:00 口头报告 / 海报展示环节；17:30 可选环保主题步行活动</span></div>
+            <div class="schedule-row"><b>5/8</b><span>14:00-16:00 海报展示；16:30-17:30 闭幕式</span></div>
+          </div>
+        </article>
+        <article class="conference-card">
+          <h3>我的论文展示</h3>
+          <div class="schedule-list">
+            <div class="schedule-row"><b>5/6</b><span>InstructAudio，SLP-P21，Poster Area 29，14:00-16:00</span></div>
+            <div class="schedule-row"><b>5/7</b><span>DMP-TTS，SLP-L13.2，Room 114，oral 14:20-14:40</span></div>
+            <div class="schedule-row"><b>5/8</b><span>AUDIOGEN-OMNI，AASP-P30，Poster Area 25，14:00-16:00</span></div>
+          </div>
+          <div class="links">
+            <a href="https://cmsworkshops.com/ICASSP2026/view_session.php?SessionID=1355" target="_blank" rel="noreferrer">5/6 InstructAudio Session</a>
+            <a href="https://cmsworkshops.com/ICASSP2026/view_session.php?SessionID=1319" target="_blank" rel="noreferrer">5/7 DMP-TTS Session</a>
+            <a href="https://cmsworkshops.com/ICASSP2026/view_session.php?SessionID=1306" target="_blank" rel="noreferrer">5/8 AUDIOGEN-OMNI Session</a>
+          </div>
+        </article>
+        <article class="conference-card">
+          <h3>场馆信息</h3>
+          <p>Centre de Convencions Internacional de Barcelona (CCIB)，Plaça de Willy Brandt 11-14, Sant Martí, 08019 Barcelona。</p>
+          <p>从 SLS Barcelona 到 CCIB 步行约 10 分钟；赶展示、领 badge 或晚宴都建议提前出门。</p>
+          <div class="links">
+            <a href="https://www.google.com/maps/search/?api=1&query=CCIB%20Pla%C3%A7a%20de%20Willy%20Brandt%2011-14%20Barcelona" target="_blank" rel="noreferrer">CCIB Google Maps</a>
+            <a href="https://maps.apple.com/?q=CCIB&ll=41.4090,2.2197" target="_blank" rel="noreferrer">CCIB Apple Maps</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="timeline" id="timeline"></section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>重点地点速览</h2>
+        <p>用来建立方位感：你的酒店和会议场馆在东北海边，老城和高迪景点在市中心，蒙锥克在西南。</p>
+      </div>
+      <div class="places" id="placeCards"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    卤蛋包包西班牙之旅 · 建议出发前一天用手机打开本页，逐个地点收藏到 Google Maps 或 Apple Maps。
+  </footer>
+
+  <script>
+    function scenicPhoto(title, subtitle, accent) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f7d7a8"/>
+              <stop offset="55%" stop-color="#e68f68"/>
+              <stop offset="100%" stop-color="${accent}"/>
+            </linearGradient>
+            <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#2a2118" flood-opacity="0.25"/>
+            </filter>
+          </defs>
+          <rect width="900" height="600" fill="url(#sky)"/>
+          <circle cx="735" cy="120" r="72" fill="#fff6d8" opacity="0.78"/>
+          <path d="M0 410 C150 360 250 450 390 392 C520 337 650 372 900 310 L900 600 L0 600 Z" fill="#2e6f73" opacity="0.28"/>
+          <path d="M0 468 C170 420 315 505 465 452 C620 398 730 420 900 376 L900 600 L0 600 Z" fill="#2a2118" opacity="0.20"/>
+          <g filter="url(#shadow)" fill="#fffaf3" stroke="#5c4635" stroke-width="10" stroke-linejoin="round">
+            <path d="M235 450 L235 285 L278 285 L278 235 L320 235 L320 450 Z"/>
+            <path d="M360 450 L360 190 L410 190 L410 125 L465 125 L465 450 Z"/>
+            <path d="M512 450 L512 230 L555 230 L555 175 L604 175 L604 450 Z"/>
+            <path d="M655 450 L655 305 L705 305 L705 250 L748 250 L748 450 Z"/>
+            <path d="M190 450 L790 450 L790 510 L190 510 Z"/>
+          </g>
+          <g fill="#c85f3a" opacity="0.9">
+            <circle cx="380" cy="248" r="16"/>
+            <circle cx="443" cy="248" r="16"/>
+            <circle cx="538" cy="286" r="14"/>
+            <circle cx="684" cy="344" r="14"/>
+          </g>
+          <text x="56" y="88" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="56" font-weight="800" fill="#fffaf3">${title}</text>
+          <text x="60" y="138" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="25" fill="#fffaf3" opacity="0.9">${subtitle}</text>
+        </svg>`;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    const places = {
+      hotel: {
+        name: "SLS Barcelona",
+        address: "Carrer de la Pau 2, 08930 Sant Adrià de Besòs, Barcelona",
+        lat: 41.4146, lng: 2.2287,
+        photo: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80"
+      },
+      ccib: {
+        name: "CCIB",
+        address: "Plaça de Willy Brandt 11-14, Sant Martí, 08019 Barcelona",
+        lat: 41.4090, lng: 2.2197,
+        photo: "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=900&q=80"
+      },
+      airport: {
+        name: "Barcelona El Prat T1",
+        address: "Terminal 1, Barcelona-El Prat Airport",
+        lat: 41.2892, lng: 2.0740,
+        photo: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=900&q=80"
+      },
+      catalunya: {
+        name: "Plaça de Catalunya",
+        address: "Plaça de Catalunya, 08002 Barcelona",
+        lat: 41.3870, lng: 2.1701,
+        photo: "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=900&q=80"
+      },
+      kiss: {
+        name: "亲吻墙 El Món Neix en Cada Besada",
+        address: "Plaça d'Isidre Nonell, 08002 Barcelona",
+        lat: 41.3837, lng: 2.1763,
+        photo: "https://images.unsplash.com/photo-1534001265532-393289eb8ed3?auto=format&fit=crop&w=900&q=80"
+      },
+      cathedral: {
+        name: "巴塞罗那主教堂",
+        address: "Pla de la Seu, s/n, 08002 Barcelona",
+        lat: 41.3839, lng: 2.1762,
+        photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Barcelona_cathedral_at_dawn.jpg?width=1200"
+      },
+      picasso: {
+        name: "毕加索博物馆",
+        address: "Carrer de Montcada 15-23, 08003 Barcelona",
+        lat: 41.3852, lng: 2.1809,
+        photo: "https://images.unsplash.com/photo-1544967882-28b5fb1d1a59?auto=format&fit=crop&w=900&q=80"
+      },
+      sagrada: {
+        name: "圣家堂外观",
+        address: "Carrer de Mallorca 401, 08013 Barcelona",
+        lat: 41.4036, lng: 2.1744,
+        photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Sagrada%20Familia%2001.jpg?width=1200"
+      },
+      santpau: {
+        name: "圣保罗医院",
+        address: "Carrer de Sant Antoni Maria Claret 167, 08025 Barcelona",
+        lat: 41.4135, lng: 2.1744,
+        photo: "https://images.unsplash.com/photo-1523531294919-4bcd7c65e216?auto=format&fit=crop&w=900&q=80"
+      },
+      blanes: {
+        name: "Marimurtra Botanical Garden",
+        address: "Passeig de Carles Faust 9, 17300 Blanes",
+        lat: 41.6753, lng: 2.8007,
+        photo: "https://images.unsplash.com/photo-1468327768560-75b778cbb551?auto=format&fit=crop&w=900&q=80"
+      },
+      tossa: {
+        name: "Tossa de Mar 古城墙",
+        address: "Muralles de Tossa de Mar, 17320 Tossa de Mar",
+        lat: 41.7172, lng: 2.9320,
+        photo: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80"
+      },
+      tibidabo: {
+        name: "Tibidabo 圣心教堂",
+        address: "Ctra. de Vallvidrera al Tibidabo 111, 08035 Barcelona",
+        lat: 41.4225, lng: 2.1186,
+        photo: "https://images.unsplash.com/photo-1513735492246-483525079686?auto=format&fit=crop&w=900&q=80"
+      },
+      pedrera: {
+        name: "米拉之家 La Pedrera",
+        address: "Passeig de Gràcia 92, 08008 Barcelona",
+        lat: 41.3954, lng: 2.1619,
+        photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Spain.Barcelona.Casa.Mila.jpg?width=1200"
+      },
+      batllo: {
+        name: "巴特罗之家 Casa Batlló",
+        address: "Passeig de Gràcia 43, 08007 Barcelona",
+        lat: 41.3917, lng: 2.1649,
+        photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Casa%20Batllo.jpg?width=1200"
+      },
+      paco: {
+        name: "Paco Meralgo",
+        address: "Carrer de Muntaner 171, 08036 Barcelona",
+        lat: 41.3919, lng: 2.1532,
+        photo: "https://images.unsplash.com/photo-1515443961218-a51367888e4b?auto=format&fit=crop&w=900&q=80"
+      },
+      guell: {
+        name: "桂尔公园 Park Güell",
+        address: "Carrer d'Olot 5, 08024 Barcelona",
+        lat: 41.4145, lng: 2.1527,
+        photo: "https://images.unsplash.com/photo-1583422409516-2895a77efded?auto=format&fit=crop&w=900&q=80"
+      },
+      gracia: {
+        name: "Gràcia 街区",
+        address: "Plaça del Sol, 08012 Barcelona",
+        lat: 41.4006, lng: 2.1599,
+        photo: "https://images.unsplash.com/photo-1523531294919-4bcd7c65e216?auto=format&fit=crop&w=900&q=80"
+      },
+      boqueria: {
+        name: "La Boqueria 市场",
+        address: "La Rambla 91, 08001 Barcelona",
+        lat: 41.3817, lng: 2.1717,
+        photo: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80"
+      },
+      musica: {
+        name: "加泰罗尼亚音乐宫",
+        address: "Carrer Palau de la Música 4-6, 08003 Barcelona",
+        lat: 41.3876, lng: 2.1753,
+        photo: "https://images.unsplash.com/photo-1508973379184-7517410fb0bc?auto=format&fit=crop&w=900&q=80"
+      },
+      santa: {
+        name: "Santa Caterina Market",
+        address: "Av. de Francesc Cambó 16, 08003 Barcelona",
+        lat: 41.3866, lng: 2.1786,
+        photo: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80"
+      },
+      poblenou: {
+        name: "Poblenou / 海边晚餐区",
+        address: "Rambla del Poblenou, 08005 Barcelona",
+        lat: 41.4009, lng: 2.2020,
+        photo: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80"
+      },
+      encants: {
+        name: "Encants 跳蚤市场",
+        address: "Carrer de los Castillejos 158, 08013 Barcelona",
+        lat: 41.4053, lng: 2.1871,
+        photo: "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=900&q=80"
+      },
+      mnac: {
+        name: "MNAC / 蒙锥克",
+        address: "Palau Nacional, Parc de Montjuïc, 08038 Barcelona",
+        lat: 41.3688, lng: 2.1536,
+        photo: "https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=900&q=80"
+      },
+      fountain: {
+        name: "蒙锥克魔幻喷泉",
+        address: "Plaça de Carles Buïgas 1, 08038 Barcelona",
+        lat: 41.3712, lng: 2.1517,
+        photo: "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=900&q=80"
+      }
+    };
+
+    const days = [
+      {
+        id: "d1", label: "5/2", title: "抵达巴塞罗那", photo: places.airport.photo,
+        route: ["airport", "hotel"],
+        agenda: [
+          ["17:20", "抵达 Barcelona El Prat T1", "直接用 Uber 前往酒店，避免拖行李换乘。", ["airport"]],
+          ["18:15", "入住 SLS Barcelona", "酒店不含早餐，顺手在附近超市或酒店周边补水和零食。", ["hotel"]],
+          ["20:00", "Port Fòrum 海边轻松散步", "只做低强度恢复，早点睡。", ["hotel"]]
+        ]
+      },
+      {
+        id: "d2", label: "5/3", title: "哥特区 Citywalk + 圣家堂外观", photo: places.cathedral.photo,
+        route: ["hotel", "catalunya", "kiss", "cathedral", "picasso", "sagrada", "santpau", "hotel"],
+        agenda: [
+          ["10:00", "Uber 到 Plaça de Catalunya", "从市中心进入哥特区，按不走回头路的方式逛。", ["catalunya"]],
+          ["10:30", "亲吻墙 + 主教堂 + 叹息桥", "适合拍照和建立老城区方位感。", ["kiss", "cathedral"]],
+          ["13:00", "Born 区午餐", "可选 El Xampanyet，排队长就换附近 tapas。", ["picasso"]],
+          ["14:30", "毕加索博物馆或 Born 小店", "如果没买到票，就逛 Santa Maria del Mar 和 Born 小店。", ["picasso"]],
+          ["17:30", "圣家堂外观 + 圣保罗医院替代", "门票已售罄，安排外观和现代主义建筑替代项。", ["sagrada", "santpau"]]
+        ]
+      },
+      {
+        id: "d3", label: "5/4", title: "跟团海岸线 + ICASSP Welcome Reception", photo: places.tossa.photo,
+        route: ["hotel", "ccib", "blanes", "tossa", "tibidabo", "ccib", "hotel"],
+        agenda: [
+          ["08:30", "先去 CCIB 领取 badge", "Welcome Reception 20:00 后无 badge 不能入场，建议早上先解决。", ["ccib"]],
+          ["09:30", "酒店接人出发跟团", "Blanes 植物园现场买票，约 15 欧。", ["hotel", "blanes"]],
+          ["12:30", "Tossa de Mar 午餐 + 古城墙", "海滩、古城墙、狗洞、油画框机位集中在这段。", ["tossa"]],
+          ["17:15", "Tibidabo 山顶", "圣心教堂、电梯观景、城市全景，停留约 1 小时。", ["tibidabo"]],
+          ["19:00", "ICASSP Welcome Reception / 备选海边晚餐", "去 reception：请导游在 CCIB/Forum 附近下车；不去：回 SLS 吃 Lora，或步行去 SeaSeaClub / Port Fòrum 海边轻松晚餐。", ["ccib", "hotel"]]
+        ]
+      },
+      {
+        id: "d4", label: "5/5", title: "高迪建筑日", photo: places.batllo.photo,
+        route: ["hotel", "pedrera", "batllo", "paco", "guell", "gracia", "hotel"],
+        agenda: [
+          ["08:00", "米拉之家 La Pedrera", "已订票。建议先上屋顶，早晨光线好。", ["pedrera"]],
+          ["10:15", "巴特罗之家 Casa Batlló", "已订票。从米拉之家步行约 5 分钟。", ["batllo"]],
+          ["12:15", "Paco Meralgo 午餐", "品质 tapas，建议提前订位。", ["paco"]],
+          ["14:30", "桂尔公园 Park Güell", "已订票。建议 Uber 上山，省体力。", ["guell"]],
+          ["17:00", "Gràcia 街区漫步", "独立小店、小广场、咖啡和晚餐都适合慢逛。", ["gracia"]]
+        ]
+      },
+      {
+        id: "d5", label: "5/6", title: "InstructAudio Poster + 老城市场", photo: places.boqueria.photo,
+        route: ["hotel", "boqueria", "musica", "santa", "ccib", "poblenou", "hotel"],
+        agenda: [
+          ["08:30", "La Boqueria 早餐", "早去人少，可吃海鲜、火腿、水果和咖啡。", ["boqueria"]],
+          ["10:00", "音乐宫外观 + Santa Caterina 市场", "两处距离近，适合轻量 citywalk。", ["musica", "santa"]],
+          ["12:45", "Uber 回 CCIB", "13:15 前到场，找 Poster Area 29。", ["ccib"]],
+          ["14:00", "InstructAudio Poster", "SLP-P21，Poster Area 29，14:00-16:00。", ["ccib"]],
+          ["19:30", "Gala Dinner 或海边晚餐", "有额外票则参加 CCIB Gala Dinner；否则去 Poblenou/Barceloneta。", ["poblenou"]]
+        ]
+      },
+      {
+        id: "d6", label: "5/7", title: "DMP-TTS Oral 日", photo: places.ccib.photo,
+        route: ["hotel", "ccib", "poblenou", "hotel"],
+        agenda: [
+          ["09:30", "酒店或 CCIB 准备 Oral", "完整 rehearsal 一遍，控制 14:20-14:40 的节奏。", ["hotel", "ccib"]],
+          ["11:30", "Plenary Talk / 简单午餐", "不要安排远距离景点，避免 oral 前不可控。", ["ccib"]],
+          ["13:30", "提前到 Room 114", "检查设备、位置、计时和备份材料。", ["ccib"]],
+          ["14:20", "DMP-TTS Oral", "SLP-L13.2，Room 114，14:20-14:40。", ["ccib"]],
+          ["18:30", "Poblenou 晚餐 + 海边散步", "会议日结束后安排轻松海边路线。", ["poblenou"]]
+        ]
+      },
+      {
+        id: "d7", label: "5/8", title: "AUDIOGEN-OMNI Poster + 蒙锥克告别夜", photo: places.mnac.photo,
+        route: ["hotel", "encants", "ccib", "mnac", "fountain", "hotel"],
+        agenda: [
+          ["09:30", "Encants 跳蚤市场", "周五开放，控制在 1.5 小时内。", ["encants"]],
+          ["13:15", "回到 CCIB", "提前找 Poster Area 25。", ["ccib"]],
+          ["14:00", "AUDIOGEN-OMNI Poster", "AASP-P30，Poster Area 25，14:00-16:00。", ["ccib"]],
+          ["16:30", "Closing Ceremony", "可参加 16:30-17:30 闭幕式。", ["ccib"]],
+          ["18:30", "蒙锥克 MNAC + 魔幻喷泉", "5 月周五通常 21:00-22:00 有喷泉，但当天需再查官方状态。", ["mnac", "fountain"]]
+        ]
+      },
+      {
+        id: "d8", label: "5/9", title: "返程", photo: places.airport.photo,
+        route: ["hotel", "airport"],
+        agenda: [
+          ["04:45", "Uber 去机场", "7:30 航班建议留足值机、安检和退税时间。", ["hotel", "airport"]],
+          ["07:30", "巴塞罗那出发", "经布鲁塞尔返北京。前一晚收好护照、电脑、poster 和报销材料。", ["airport"]]
+        ]
+      }
+    ];
+
+    const weatherByDay = {
+      d1: { temp: "18° / 16°C", rain: "小雨概率，约 0.9 mm", tip: "抵达日晚间靠海会有风，随身带薄外套。机场到酒店直接 Uber 最稳。" },
+      d2: { temp: "18° / 15°C", rain: "有阵雨风险，约 0.7 mm", tip: "哥特区石板路湿滑，穿防滑好走的鞋；把圣家堂外观放在雨停窗口。" },
+      d3: { temp: "19° / 15°C", rain: "白天雨量低，但预报有不稳定风险", tip: "海边和 Tibidabo 都可能有风，带折叠伞和轻薄防风外套。" },
+      d4: { temp: "18° / 16°C", rain: "降雨风险较高，约 2 mm", tip: "高迪建筑日以室内为主很合适；桂尔公园若下雨，缩短拍照时间。" },
+      d5: { temp: "17° / 15°C", rain: "可能短时阵雨，约 0.3 mm", tip: "上午市场和老城保留弹性；Poster 日务必提前回 CCIB，不要被雨拖慢。" },
+      d6: { temp: "18° / 15°C", rain: "预报较干，但当地媒体提示仍有不稳定可能", tip: "Oral 日穿正式但轻便的衣服，带一件薄外套应对会场空调。" },
+      d7: { temp: "20° / 16°C", rain: "少量阵雨可能，约 0.7 mm", tip: "蒙锥克傍晚风会变大，喷泉和夜景段带外套。" },
+      d8: { temp: "20° / 17°C", rain: "返程日降雨概率偏高，约 1.6 mm", tip: "凌晨去机场预留雨天叫车时间，护照和电子设备放防水夹层。" }
+    };
+
+    const restaurants = {
+      khenyan: {
+        name: "Khenyan Coffee & Brunch",
+        address: "Diagonal Mar Shopping Centre, Avinguda Diagonal 3, 08019 Barcelona",
+        info: "Diagonal Mar 商场里的咖啡和早午餐，离 CCIB 很近，比酒店早餐更灵活。",
+        url: "https://www.diagonalmarcentre.es/en/stores/khenyan-cafe-level-2/"
+      },
+      rosalia: {
+        name: "The Rosalia BCN",
+        address: "Port Forum, Moll del Parc de la Pau 14, 08930 Sant Adrià de Besòs",
+        info: "Port Fòrum 早午餐店，有 pancakes、吐司、咖啡和果汁，离 SLS 很近。",
+        url: "https://www.therosaliabcn.com/en/"
+      },
+      fornMistral: {
+        name: "Forn Mistral",
+        address: "Ronda de Sant Antoni 96, 08001 Barcelona",
+        info: "市中心老牌面包咖啡店，适合去老城/市场前快速早餐。",
+        url: "https://www.google.com/maps/search/?api=1&query=Forn%20Mistral%20Barcelona"
+      },
+      casaAmatllerCafe: {
+        name: "Cafè de la Casa Amatller",
+        address: "Passeig de Gràcia 41, 08007 Barcelona",
+        info: "巴特罗之家隔壁的现代主义建筑咖啡馆，适合高迪日中途补咖啡。",
+        url: "https://www.google.com/maps/search/?api=1&query=Caf%C3%A8%20de%20la%20Casa%20Amatller%20Barcelona"
+      },
+      lora: {
+        name: "Lora at SLS Barcelona",
+        address: "Carrer de la Pau 2, 08930 Barcelona",
+        info: "酒店内地中海风味餐厅，适合抵达日晚餐或不想进城时。",
+        url: "https://slshotels.com/barcelona/restaurants-and-bars/"
+      },
+      anxova: {
+        name: "L'Anxova Divina",
+        address: "Port Forum, Carrer de la Pau 2, 08930 Barcelona",
+        info: "SLS 内加泰罗尼亚 tapas bar；官网显示可能短休，去前确认营业。",
+        url: "https://slshotels.com/barcelona/restaurants-and-bars/lanxova-divina/"
+      },
+      boqueria: {
+        name: "El Quim de la Boqueria",
+        address: "La Rambla 91, 08001 Barcelona",
+        info: "Boqueria 市场内经典吧台，适合早午餐；人多时排队。",
+        url: "https://www.google.com/maps/search/?api=1&query=El%20Quim%20de%20la%20Boqueria%20Barcelona"
+      },
+      joncake: {
+        name: "Joncake",
+        address: "Carrer dels Assaonadors 29, 08003 Barcelona",
+        info: "网红巴斯克芝士蛋糕，适合哥特区/Born 下午甜点。",
+        url: "https://www.google.com/maps/search/?api=1&query=Joncake%20Barcelona"
+      },
+      xampanyet: {
+        name: "El Xampanyet",
+        address: "Carrer de Montcada 22, 08003 Barcelona",
+        info: "Born 区老牌 tapas，靠近毕加索博物馆；不接受订位，饭点排队。",
+        url: "https://www.cntraveler.com/bars/barcelona/el-xampanyet"
+      },
+      calPep: {
+        name: "Cal Pep",
+        address: "Plaça de les Olles 8, 08003 Barcelona",
+        info: "海鲜 tapas 老店，适合 Born 区午餐；建议提前订位或早到。",
+        url: "https://www.calpep.com/?lang=en"
+      },
+      barDelPla: {
+        name: "Bar del Pla",
+        address: "Carrer de Montcada 2, 08003 Barcelona",
+        info: "Born 区 tapas 备选，离 El Xampanyet 和毕加索博物馆都很近。",
+        url: "https://www.google.com/maps/search/?api=1&query=Bar%20del%20Pla%20Barcelona"
+      },
+      paco: {
+        name: "Paco Meralgo",
+        address: "Carrer de Muntaner 171, 08036 Barcelona",
+        info: "Eixample 高品质 tapas，适合米拉/巴特罗之后午餐；建议订位。",
+        url: "https://www.pacomeralgo.com/"
+      },
+      oido: {
+        name: "Oído",
+        address: "Carrer de la Providència 41, 08024 Barcelona",
+        info: "Gràcia 区热门 tapas，适合桂尔公园后晚餐。",
+        url: "https://www.google.com/maps/search/?api=1&query=O%C3%ADdo%20Carrer%20de%20la%20Provid%C3%A8ncia%2041%20Barcelona"
+      },
+      barCanete: {
+        name: "Bar Cañete",
+        address: "Carrer de la Unió 17, 08001 Barcelona",
+        info: "Raval 区经典热闹 tapas，海鲜和炸物强；建议订位。",
+        url: "https://www.barcanete.com/"
+      },
+      canFisher: {
+        name: "Can Fisher",
+        address: "Av. del Litoral 64, 08005 Barcelona",
+        info: "海边海鲜饭和地中海菜，适合会议后去 Barceloneta/Poblenou。",
+        url: "https://www.canfisher.com/"
+      },
+      barNuri: {
+        name: "Bar Nuri",
+        address: "Rambla del Poblenou 34, 08005 Barcelona",
+        info: "Poblenou 本地菜和 tapas，离会议区相对近，会议日晚餐方便。",
+        url: "https://www.google.com/maps/search/?api=1&query=Bar%20Nuri%20Rambla%20del%20Poblenou%2034%20Barcelona"
+      },
+      quimet: {
+        name: "Quimet & Quimet",
+        address: "Carrer del Poeta Cabanyes 25, 08004 Barcelona",
+        info: "Poble-sec 站立式 tapas 名店，三文鱼 tapa 出名；不适合久坐。",
+        url: "https://www.google.com/maps/search/?api=1&query=Quimet%20%26%20Quimet%20Barcelona"
+      },
+      vaso: {
+        name: "Vaso de Oro",
+        address: "Carrer de Balboa 6, 08003 Barcelona",
+        info: "Barceloneta 老牌小酒馆，牛排配鹅肝和啤酒很出名。",
+        url: "https://www.google.com/maps/search/?api=1&query=Vaso%20de%20Oro%20Barcelona"
+      },
+      seaSea: {
+        name: "SeaSeaClub",
+        address: "Carrer del Port Esportiu 14P, 08930 Barcelona",
+        info: "Port Fòrum 海边 club/餐饮空间，离酒店和 CCIB 很近，适合 5/4 不去 reception 的轻松替代。",
+        url: "https://www.google.com/maps/search/?api=1&query=SeaSeaClub%20Barcelona"
+      },
+      airport: {
+        name: "机场/酒店打包早餐",
+        address: "Barcelona El Prat T1",
+        info: "返程太早，建议前一晚备好面包、水果和咖啡，机场再补一顿。",
+        url: "https://www.google.com/maps/search/?api=1&query=Barcelona%20El%20Prat%20T1%20food"
+      }
+    };
+
+    const mealsByDay = {
+      d1: [
+        { type: "早餐", id: "airport", note: "飞机餐为主，落地前别吃太撑。" },
+        { type: "午餐", id: "airport", note: "伊斯坦布尔转机期间解决，优先补水。" },
+        { type: "晚餐", id: "lora", note: "抵达日推荐酒店内或 Port Fòrum 附近，早点休息。", alts: ["rosalia"] }
+      ],
+      d2: [
+        { type: "早餐", id: "rosalia", note: "比酒店早餐更适合轻松早午餐；若想早点进城，改 Forn Mistral。", alts: ["fornMistral"] },
+        { type: "午餐", id: "xampanyet", note: "靠近毕加索博物馆；如果排队太久，换 Cal Pep 或 Bar del Pla。", alts: ["calPep", "barDelPla"] },
+        { type: "晚餐", id: "barCanete", note: "圣家堂外观后 Uber 去 Raval，想轻松就回酒店附近吃。", alts: ["lora", "rosalia"] }
+      ],
+      d3: [
+        { type: "早餐", id: "rosalia", note: "跟团前不想吃酒店早餐，可步行/短程 Uber 去 Port Fòrum 早午餐；时间紧就买咖啡面包带走。", alts: ["khenyan"] },
+        { type: "午餐", id: "xampanyet", note: "实际按跟团在 Tossa de Mar 餐厅安排，这里只作市内备选。", alts: ["calPep", "barDelPla"] },
+        { type: "晚餐", id: "seaSea", note: "不去 Welcome Reception：SeaSeaClub 或 SLS Lora；去 reception：会场简餐 + 酒会交流。", alts: ["lora", "rosalia"] }
+      ],
+      d4: [
+        { type: "早餐", id: "casaAmatllerCafe", note: "高迪日很早，建议先打车到 Passeig de Gràcia 附近买咖啡面包；不坐下也可以外带。", alts: ["fornMistral"] },
+        { type: "午餐", id: "paco", note: "米拉/巴特罗后最顺路，建议订位。" },
+        { type: "晚餐", id: "oido", note: "桂尔公园后在 Gràcia 吃 tapas，避免再折返市中心。" }
+      ],
+      d5: [
+        { type: "早餐", id: "boqueria", note: "市场早餐，适合少量多样。" },
+        { type: "午餐", id: "calPep", note: "Born 区早午餐；12:45 必须 Uber 回 CCIB。", alts: ["barDelPla", "xampanyet"] },
+        { type: "晚餐", id: "canFisher", note: "无 Gala Dinner 票时，会议后去海边吃饭；有票则参加 CCIB Gala Dinner。", alts: ["barNuri", "vaso"] }
+      ],
+      d6: [
+        { type: "早餐", id: "khenyan", note: "Oral 日不建议吃太撑，Diagonal Mar 咖啡早午餐离 CCIB 近。", alts: ["rosalia"] },
+        { type: "午餐", id: "barNuri", note: "若中午离开 CCIB，选择近的 Poblenou；更稳是在会场附近简单吃。", alts: ["khenyan"] },
+        { type: "晚餐", id: "canFisher", note: "Oral 结束后适合庆祝，但别安排太晚。", alts: ["barNuri", "vaso"] }
+      ],
+      d7: [
+        { type: "早餐", id: "khenyan", note: "去 Encants 前简单吃，离酒店和 CCIB 都比较顺路。", alts: ["rosalia"] },
+        { type: "午餐", id: "barNuri", note: "Poster 前选择离 CCIB 近的午餐，避免迟到。", alts: ["khenyan"] },
+        { type: "晚餐", id: "quimet", note: "蒙锥克/Poble-sec 方向顺路；想坐下吃则换 Vaso de Oro。", alts: ["vaso", "barCanete"] }
+      ],
+      d8: [
+        { type: "早餐", id: "airport", note: "凌晨出发，前一晚备好；机场再补咖啡。" },
+        { type: "午餐", id: "airport", note: "布鲁塞尔转机期间解决。" },
+        { type: "晚餐", id: "airport", note: "长途返程日以航班餐和转机餐为主。" }
+      ]
+    };
+
+    const featured = ["hotel", "ccib", "cathedral", "sagrada", "pedrera", "batllo", "guell", "boqueria", "mnac"];
+
+    const colors = {
+      d1: "#446c9c", d2: "#c85f3a", d3: "#2e6f73", d4: "#a7568b",
+      d5: "#d18a2d", d6: "#5b5f97", d7: "#357f8e", d8: "#6b5d50"
+    };
+
+    function mapUrl(place) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name + " " + place.address)}`;
+    }
+
+    function restaurantMapUrl(restaurant) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(restaurant.name + " " + restaurant.address)}`;
+    }
+
+    function directionsUrl(route) {
+      const points = route.map(id => places[id]);
+      const origin = points[0];
+      const destination = points[points.length - 1];
+      const waypoints = points.slice(1, -1).map(p => `${p.lat},${p.lng}`).join("|");
+      return `https://www.google.com/maps/dir/?api=1&origin=${origin.lat},${origin.lng}&destination=${destination.lat},${destination.lng}${waypoints ? `&waypoints=${encodeURIComponent(waypoints)}` : ""}&travelmode=driving`;
+    }
+
+    function renderWeather(day) {
+      const weather = weatherByDay[day.id];
+      if (!weather) return "";
+      return `
+        <div class="weather-box">
+          <div>
+            <div class="weather-temp">${weather.temp}</div>
+            <p>${weather.rain}</p>
+          </div>
+          <p>${weather.tip}</p>
+        </div>
+      `;
+    }
+
+    function renderMeals(day) {
+      const meals = mealsByDay[day.id] || [];
+      if (!meals.length) return "";
+      return `
+        <div class="meal-section">
+          <h4>三餐建议</h4>
+          <div class="meal-grid">
+            ${meals.map(meal => {
+              const restaurant = restaurants[meal.id];
+              return `
+                <div class="meal-card">
+                  <b>${meal.type}</b>
+                  <strong>${restaurant.name}</strong>
+                  <p>${restaurant.info}</p>
+                  <p style="margin-top:6px;">${meal.note}</p>
+                  <div class="links">
+                    <a href="${restaurantMapUrl(restaurant)}" target="_blank" rel="noreferrer">地图</a>
+                    <a href="${restaurant.url}" target="_blank" rel="noreferrer">餐厅/参考链接</a>
+                  </div>
+                  ${meal.alts ? `
+                    <p style="margin-top:10px;"><b>备选：</b>${meal.alts.map(id => restaurants[id].name).join(" / ")}</p>
+                    <div class="links">
+                      ${meal.alts.map(id => `<a href="${restaurants[id].url}" target="_blank" rel="noreferrer">${restaurants[id].name}</a>`).join("")}
+                    </div>
+                  ` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTimeline() {
+      const timeline = document.getElementById("timeline");
+      timeline.innerHTML = days.map(day => `
+        <article class="day" id="${day.id}">
+          <div class="day-head">
+            <div class="day-photo" style="--photo: url('${day.photo}')"></div>
+            <div class="day-summary">
+              <span class="date">${day.label}</span>
+              <h3>${day.title}</h3>
+              <p class="note">推荐交通：跨区和赶会议优先 Uber；老城区内部步行。当天路线已在总览地图中标出。</p>
+              ${renderWeather(day)}
+              <div class="links">
+                <a href="${directionsUrl(day.route)}" target="_blank" rel="noreferrer">打开当天 Google 导航</a>
+                <a href="#map" data-focus="${day.id}">在地图查看这天</a>
+              </div>
+            </div>
+          </div>
+          <div class="agenda">
+            ${day.agenda.map(item => `
+              <div class="slot">
+                <div class="time">${item[0]}</div>
+                <div>
+                  <strong>${item[1]}</strong>
+                  <p>${item[2]}</p>
+                  <div class="links">
+                    ${item[3].map(id => `<a href="${mapUrl(places[id])}" target="_blank" rel="noreferrer">${places[id].name}</a>`).join("")}
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+          ${renderMeals(day)}
+        </article>
+      `).join("");
+    }
+
+    function renderPlaceCards() {
+      const container = document.getElementById("placeCards");
+      container.innerHTML = featured.map(id => {
+        const place = places[id];
+        return `
+          <article class="place-card">
+            <div class="place-img" style="--photo: url('${place.photo}')"></div>
+            <div>
+              <h4>${place.name}</h4>
+              <p>${place.address}</p>
+              <div class="links">
+                <a href="${mapUrl(place)}" target="_blank" rel="noreferrer">Google Maps</a>
+                <a href="https://maps.apple.com/?q=${encodeURIComponent(place.name)}&ll=${place.lat},${place.lng}" target="_blank" rel="noreferrer">Apple Maps</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    renderTimeline();
+    renderPlaceCards();
+
+    const map = L.map("map", { scrollWheelZoom: false }).setView([41.392, 2.18], 12);
+    const baseLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+      maxZoom: 19,
+      subdomains: "abcd",
+      attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
+    }).addTo(map);
+
+    baseLayer.on("tileerror", () => {
+      document.getElementById("map").style.background =
+        "linear-gradient(135deg, #f2e3cf 25%, #ead6bd 25%, #ead6bd 50%, #f2e3cf 50%, #f2e3cf 75%, #ead6bd 75%)";
+      document.getElementById("map").style.backgroundSize = "32px 32px";
+    });
+
+    const markerLayer = L.layerGroup().addTo(map);
+    const routeLayer = L.layerGroup().addTo(map);
+
+    function popup(place) {
+      return `<strong>${place.name}</strong><br>${place.address}<br><a href="${mapUrl(place)}" target="_blank" rel="noreferrer">打开 Google Maps</a>`;
+    }
+
+    function showDay(dayId) {
+      const day = days.find(d => d.id === dayId) || days[0];
+      markerLayer.clearLayers();
+      routeLayer.clearLayers();
+
+      const latlngs = day.route.map(id => [places[id].lat, places[id].lng]);
+      day.route.forEach((id, index) => {
+        const place = places[id];
+        L.marker([place.lat, place.lng])
+          .bindPopup(`<strong>${index + 1}. ${place.name}</strong><br>${place.address}<br><a href="${mapUrl(place)}" target="_blank" rel="noreferrer">打开 Google Maps</a>`)
+          .addTo(markerLayer);
+      });
+
+      L.polyline(latlngs, { color: colors[day.id], weight: 4, opacity: 0.82, dashArray: "8 8" }).addTo(routeLayer);
+      map.fitBounds(L.latLngBounds(latlngs), { padding: [40, 40] });
+
+      document.querySelectorAll(".pill").forEach(btn => btn.classList.toggle("active", btn.dataset.day === day.id));
+    }
+
+    const controls = document.getElementById("mapControls");
+    controls.innerHTML = days.map(day => `<button class="pill" data-day="${day.id}">${day.label} ${day.title}</button>`).join("");
+    controls.addEventListener("click", event => {
+      const button = event.target.closest("[data-day]");
+      if (button) showDay(button.dataset.day);
+    });
+
+    document.addEventListener("click", event => {
+      const focus = event.target.closest("[data-focus]");
+      if (focus) {
+        showDay(focus.dataset.focus);
+        setTimeout(() => map.invalidateSize(), 100);
+      }
+    });
+
+    showDay("d2");
+  </script>
+</body>
+</html>
